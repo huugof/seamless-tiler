@@ -1,0 +1,38 @@
+# Build artifacts
+dist/
+dist-ssr/
+**/dist/
+**/dist-ssr/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Local environment overrides
+*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS artifacts
+.DS_Store
+Thumbs.db
