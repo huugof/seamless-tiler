@@ -579,7 +579,16 @@ function App() {
           orientation: parsed.hex.orientation ?? prev.orientation,
         }));
       }
-      if (parsed.running) setRunningSettings(parsed.running);
+      if (parsed.running) {
+        setRunningSettings((prev) => ({
+          ...prev,
+          ...parsed.running,
+          stagger:
+            typeof parsed.running.stagger === "number"
+              ? clamp(parsed.running.stagger, 0, 1)
+              : prev.stagger,
+        }));
+      }
       if (parsed.tileSizeInches) {
         setTileSizeInches((prev) => ({
           width:
@@ -906,6 +915,9 @@ function App() {
     pattern === "hex" ? hexWidthInches : rectTileWidthInches;
   const displayTileHeightInches =
     pattern === "hex" ? hexHeightInches : rectTileHeightInches;
+  const runningStaggerPercent = Math.round(
+    clamp(runningSettings.stagger, 0, 1) * 100,
+  );
 
   const repeatSizeInches = useMemo(() => {
     const tilesWide = Math.max(1, repeatBlock.widthTiles);
@@ -1037,6 +1049,16 @@ function App() {
       HEX_SIDE_MAX_IN,
     );
     setHexSideInches(nextSide);
+  };
+
+  const updateRectangularStagger = (nextFraction: number) => {
+    if (!Number.isFinite(nextFraction)) return;
+    const clamped = clamp(nextFraction, 0, 1);
+    setRunningSettings((prev) =>
+      Math.abs(prev.stagger - clamped) < 0.001
+        ? prev
+        : { ...prev, stagger: clamped },
+    );
   };
 
   const handleTileFiles = (files: FileList | null) => {
@@ -1490,6 +1512,21 @@ function App() {
                 />
               </label>
             </div>
+            {pattern === "rectangular" && (
+              <label className="field">
+                <span>Row offset ({runningStaggerPercent}% of tile width)</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={runningStaggerPercent}
+                  onChange={(event) =>
+                    updateRectangularStagger(Number(event.target.value) / 100)
+                  }
+                />
+              </label>
+            )}
             {!tiles.length && (
               <p className="empty">
                 No materials yet. Import PNGs with transparent backgrounds.
